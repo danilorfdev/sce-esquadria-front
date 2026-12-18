@@ -1,0 +1,128 @@
+$largura-menu: 198px;
+$painel: #0f172a;
+$borda: #1e293b;
+
+.app-conteudo {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.app-marca {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+
+  span {
+    color: #3b82f6;
+  }
+}
+
+.app-topo {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: $painel;
+  border-bottom: 1px solid $borda;
+}
+
+.app-menu {
+  --bs-offcanvas-bg: #{$painel};
+  --bs-offcanvas-width: 240px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.9rem 0.6rem;
+
+  .app-marca {
+    padding: 0 0.6rem 0.4rem;
+  }
+}
+
+.app-nav {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.app-nav-titulo {
+  margin: 1rem 0 0.35rem;
+  padding: 0 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.app-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.875rem;
+  color: #cbd5e1;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0.4rem;
+
+  .bi {
+    color: #94a3b8;
+  }
+
+  &:hover {
+    color: #fff;
+    background: rgba(148, 163, 184, 0.08);
+  }
+
+  &.ativo {
+    font-weight: 600;
+    color: #fff;
+    background: $borda;
+
+    .bi {
+      color: #fff;
+    }
+  }
+}
+
+.app-usuario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.25rem 0;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  border-top: 1px solid $borda;
+}
+
+@media (min-width: 768px) {
+  .app-shell.logado {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    flex: 0 0 $largura-menu;
+    height: 100vh;
+    background: $painel;
+    border-right: 1px solid $borda;
+  }
+
+  .app-menu {
+    height: 100%;
+  }
+
+  .app-conteudo {
+    flex: 1;
+    padding: 1rem 1.6rem 2rem;
+  }
+}

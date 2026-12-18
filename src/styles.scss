@@ -1,0 +1,192 @@
+/* Estilos globais. O Bootstrap e os icones entram pelo angular.json. */
+
+/* Tema escuro do sistema: o index.html liga o data-bs-theme="dark" do Bootstrap. */
+[data-bs-theme='dark'] {
+  --bs-body-bg: #0a101c;
+  --bs-body-color: #e2e8f0;
+  --bs-secondary-color: #94a3b8;
+  --bs-border-color: #1e293b;
+  --bs-tertiary-bg: #0f172a;
+
+  .card,
+  .toast {
+    --bs-card-bg: #0f172a;
+    --bs-card-cap-bg: #0f172a;
+    --bs-toast-bg: #14244a;
+    --bs-toast-border-color: #1e3a8a;
+    --bs-toast-color: #e2e8f0;
+  }
+
+  .btn-primary {
+    --bs-btn-bg: #2563eb;
+    --bs-btn-border-color: #2563eb;
+    --bs-btn-hover-bg: #1d4ed8;
+    --bs-btn-hover-border-color: #1d4ed8;
+    --bs-btn-active-bg: #1e40af;
+    --bs-btn-active-border-color: #1e40af;
+    --bs-btn-disabled-bg: #2563eb;
+    --bs-btn-disabled-border-color: #2563eb;
+  }
+
+  .btn-outline-secondary {
+    --bs-btn-color: #e2e8f0;
+    --bs-btn-border-color: #334155;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #1e293b;
+    --bs-btn-hover-border-color: #475569;
+    --bs-btn-active-bg: #1e293b;
+    --bs-btn-active-border-color: #475569;
+  }
+}
+
+/* Telas de acesso (login, esqueci a senha, redefinir senha): fundo escuro em tela cheia. */
+.auth-tela {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4.5rem 1rem 2rem;
+  background: #0a101c;
+  color: #e2e8f0;
+
+  --bs-body-color: #e2e8f0;
+  --bs-secondary-color: #94a3b8;
+  --bs-border-color: #263348;
+  --bs-link-color-rgb: 59, 130, 246;
+  --bs-link-hover-color-rgb: 96, 165, 250;
+}
+
+.auth-marca {
+  margin-bottom: 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+
+  span {
+    color: #3b82f6;
+  }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 1.75rem 1.5rem 1.5rem;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-top: 2px solid #2563eb;
+  border-radius: 0.75rem;
+
+  h1 {
+    margin-bottom: 0.35rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .auth-sub {
+    margin-bottom: 1.25rem;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+
+  .auth-link,
+  .auth-rodape {
+    font-size: 0.8rem;
+  }
+
+  .auth-rodape {
+    color: #94a3b8;
+  }
+
+  .auth-link {
+    font-weight: 600;
+  }
+
+  .auth-aviso {
+    margin-bottom: 1rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: 0.5rem;
+    background: #14244a;
+
+    &.erro {
+      color: #fecaca;
+      background: #451a1f;
+    }
+  }
+}
+
+/* Campos de formulario: telas de acesso e formularios do sistema (ponha class="sce-form" no <form>). */
+.auth-card,
+.sce-form {
+  .form-label {
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .form-control,
+  .form-select {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+    background-color: #0a0f1c;
+    border-color: #263348;
+
+    &::placeholder {
+      color: #64748b;
+    }
+
+    &:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
+    }
+
+    &.is-invalid {
+      border-color: var(--bs-form-invalid-border-color);
+    }
+  }
+
+  .form-check-input {
+    background-color: #334155;
+    border-color: #475569;
+
+    &:checked {
+      background-color: #2563eb;
+      border-color: #2563eb;
+    }
+  }
+
+  .form-check-label {
+    font-size: 0.8rem;
+  }
+}
+
+/* Impressao dos relatorios: so a folha, sem menu, barras e avisos. */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  .app-topo,
+  .app-sidebar,
+  .nao-imprimir,
+  .toast-container,
+  output.alert {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .app-shell,
+  .app-conteudo {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+}

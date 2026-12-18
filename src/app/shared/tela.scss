@@ -1,0 +1,337 @@
+.trilha {
+  font-size: 0.72rem;
+  color: #94a3b8;
+
+  strong {
+    color: #e2e8f0;
+  }
+}
+
+.titulo {
+  margin: 0.6rem 0 0.25rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.sub,
+.apagado {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.busca {
+  position: relative;
+  flex: 1 1 260px;
+
+  .bi {
+    position: absolute;
+    top: 50%;
+    left: 0.8rem;
+    font-size: 0.85rem;
+    color: #64748b;
+    transform: translateY(-50%);
+  }
+
+  .form-control {
+    padding: 0.5rem 0.75rem 0.5rem 2.2rem;
+    font-size: 0.85rem;
+    background: #0f172a;
+    border-color: #1e293b;
+  }
+}
+
+.serie {
+  flex: 0 1 220px;
+  font-size: 0.85rem;
+  background-color: #0f172a;
+  border-color: #1e293b;
+}
+
+.visoes {
+  display: flex;
+  padding: 0.2rem;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.5rem;
+}
+
+.visao {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  background: none;
+  border: 0;
+  border-radius: 0.35rem;
+
+  &:hover {
+    color: #e2e8f0;
+  }
+
+  &.ativa {
+    color: #fff;
+    background: #2563eb;
+  }
+}
+
+.tabela,
+.vazio {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.6rem;
+}
+
+.tabela {
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: rgba(148, 163, 184, 0.06);
+    font-size: 0.85rem;
+  }
+
+  th {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 0.65rem 0.9rem;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.etiqueta {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  white-space: nowrap;
+  background: #1e293b;
+  border-radius: 999px;
+
+  &.g01 {
+    color: #93c5fd;
+    background: #14244a;
+  }
+
+  &.g02 {
+    color: #fdba74;
+    background: #43240f;
+  }
+
+  &.g03 {
+    color: #5eead4;
+    background: #0f3330;
+  }
+
+  &.verde {
+    color: #86efac;
+    background: #11331f;
+  }
+}
+
+/* Card da visao em cards das listagens (docs/padroes-de-tela.md). */
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.6rem;
+
+  &:hover {
+    border-color: #334155;
+  }
+}
+
+.ficha-topo {
+  min-width: 0;
+
+  h2 {
+    margin: 0.15rem 0 0;
+    overflow: hidden;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ficha-codigo {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #93c5fd;
+}
+
+.ficha-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ficha-dados {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .bi {
+    flex: none;
+    color: #64748b;
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ficha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  padding-top: 0.7rem;
+  margin-top: auto;
+  border-top: 1px solid #1e293b;
+}
+
+.vazio {
+  padding: 2.5rem 1rem;
+  color: #94a3b8;
+  text-align: center;
+
+  .bi {
+    font-size: 2rem;
+    color: #475569;
+  }
+
+  p {
+    margin: 0.5rem 0 1rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .visao span {
+    display: none;
+  }
+}
+
+/* Formularios (mesmo visual do cadastro de esquadria). */
+.painel {
+  margin-top: 0.75rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.75rem;
+}
+
+.secao {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #1e293b;
+
+  legend,
+  h2 {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+}
+
+.form-text {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #1e293b;
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.cartao {
+  padding: 0.8rem 1rem;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 0.6rem;
+
+  .rotulo {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+
+  .valor {
+    margin-top: 0.2rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &.destaque {
+    background: #14244a;
+    border-color: #3b82f6;
+  }
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.aviso-linha {
+  font-size: 0.75rem;
+  color: #fcd34d;
+}
+
+.erro-linha {
+  font-size: 0.75rem;
+  color: #fca5a5;
+}

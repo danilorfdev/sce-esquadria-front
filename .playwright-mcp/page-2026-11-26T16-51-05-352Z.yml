@@ -1,0 +1,30 @@
+- main [ref=e4]:
+  - generic [ref=e5]:
+    - generic [ref=e6]: SCE Esquadrias
+    - generic [ref=e7]:
+      - heading "Entrar" [level=1] [ref=e8]
+      - paragraph [ref=e9]: Use o e-mail que a sua empresa cadastrou para você.
+      - generic [ref=e10]:
+        - generic [ref=e11]: E-mail
+        - textbox "E-mail" [ref=e12]:
+          - /placeholder: voce@suaempresa.com.br
+        - group "Completar o provedor do e-mail" [ref=e13]:
+          - button "Completar com @gmail.com" [ref=e14] [cursor=pointer]: "@gmail"
+          - button "Completar com @hotmail.com" [ref=e15] [cursor=pointer]: "@hotmail"
+          - button "Completar com @icloud.com" [ref=e16] [cursor=pointer]: "@icloud"
+          - button "Completar com @yahoo.com" [ref=e17] [cursor=pointer]: "@yahoo"
+      - generic [ref=e18]:
+        - generic [ref=e19]: Senha
+        - textbox "Senha" [ref=e20]:
+          - /placeholder: Sua senha
+      - generic [ref=e21]:
+        - generic [ref=e22]:
+          - checkbox "Manter conectado" [ref=e23]
+          - generic [ref=e24]: Manter conectado
+        - link "Esqueci minha senha" [ref=e25] [cursor=pointer]:
+          - /url: /esqueci-senha
+      - button "Entrar" [ref=e27] [cursor=pointer]
+      - generic [ref=e28]:
+        - text: Ainda não tem conta?
+        - link "Criar conta" [ref=e29] [cursor=pointer]:
+          - /url: /cadastro

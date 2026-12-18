@@ -1,0 +1,92 @@
+@if (novaVersao()) {
+  <output class="alert alert-info rounded-0 mb-0 d-flex align-items-center gap-3">
+    <span>Há uma versão nova do sistema.</span>
+    <src-button tamanho="sm" (click)="atualizar()">Atualizar</src-button>
+  </output>
+}
+
+<div class="app-shell" [class.logado]="auth.logado()">
+  @if (auth.usuario(); as usuario) {
+    <!-- Barra do topo: so no celular, para abrir o menu. -->
+    <header class="app-topo d-md-none">
+      <button
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#menu"
+        aria-controls="menu"
+        aria-label="Abrir menu"
+      >
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
+      <span class="app-marca">SCE <span>Esquadrias</span></span>
+    </header>
+
+    <aside class="app-sidebar">
+      <div class="app-menu offcanvas-md offcanvas-start" id="menu" tabindex="-1" aria-label="Menu">
+        <a class="app-marca" routerLink="/" data-bs-dismiss="offcanvas" data-bs-target="#menu"
+          >SCE <span>Esquadrias</span></a
+        >
+
+        <nav class="app-nav">
+          @for (grupo of menu; track grupo.titulo) {
+            <div class="app-nav-titulo">{{ grupo.titulo }}</div>
+            @for (item of grupo.itens; track item.rotulo) {
+              @if (item.rota) {
+                <a
+                  class="app-nav-item"
+                  [routerLink]="item.rota"
+                  routerLinkActive="ativo"
+                  [routerLinkActiveOptions]="{ exact: item.exata ?? false }"
+                  data-bs-dismiss="offcanvas"
+                  data-bs-target="#menu"
+                >
+                  <i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.rotulo }}
+                </a>
+              } @else {
+                <button
+                  type="button"
+                  class="app-nav-item"
+                  data-bs-dismiss="offcanvas"
+                  data-bs-target="#menu"
+                  (click)="toast.emCriacao(item.rotulo)"
+                >
+                  <i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.rotulo }}
+                </button>
+              }
+            }
+          }
+        </nav>
+
+        <div class="app-usuario">
+          <span class="text-truncate" data-teste="usuario" [title]="usuario.email">
+            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ usuario.nome }}
+          </span>
+          <src-button variante="secundaria" tamanho="sm" (click)="auth.sair()">Sair</src-button>
+        </div>
+      </div>
+    </aside>
+  }
+
+  <main class="app-conteudo">
+    <router-outlet />
+  </main>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite">
+  @for (aviso of toast.avisos(); track aviso.id) {
+    <div class="toast show" role="status">
+      <div class="d-flex">
+        <div class="toast-body">
+          <i class="bi bi-tools me-2" aria-hidden="true"></i>{{ aviso.texto }}
+        </div>
+        <button
+          type="button"
+          class="btn-close me-2 m-auto"
+          aria-label="Fechar"
+          (click)="toast.fechar(aviso.id)"
+        ></button>
+      </div>
+    </div>
+  }
+</div>

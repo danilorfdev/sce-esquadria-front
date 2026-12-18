@@ -1,0 +1,111 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - text: 
+    - complementary [ref=f1e4]:
+      - generic "Menu" [ref=f1e5]:
+        - link "SCE Esquadrias" [ref=f1e6] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f1e7]:
+          - generic [ref=f1e8]: Principal
+          - link "Início" [ref=f1e9] [cursor=pointer]:
+            - /url: /
+            - generic [aria-hidden] [ref=f1e10]: 
+            - text: Início
+          - button "Obras" [ref=f1e11] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e12]: 
+            - text: Obras
+          - generic [ref=f1e13]: Gestão
+          - button "Clientes" [ref=f1e14] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e15]: 
+            - text: Clientes
+          - link "Cadastros" [ref=f1e16] [cursor=pointer]:
+            - /url: /cadastros/cores
+            - generic [aria-hidden] [ref=f1e17]: 
+            - text: Cadastros
+          - button "Estoque" [ref=f1e18] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e19]: 
+            - text: Estoque
+          - generic [ref=f1e20]: Administração
+          - button "Sistema" [ref=f1e21] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e22]: 
+            - text: Sistema
+        - generic [ref=f1e23]:
+          - generic "teste@teste.local" [ref=f1e24]:
+            - generic [aria-hidden] [ref=f1e25]: 
+            - text: Teste Visual
+          - button "Sair" [ref=f1e26] [cursor=pointer]
+    - main [ref=f1e27]:
+      - generic [ref=f1e28]:
+        - generic [ref=f1e29]:
+          - text: SCE ›
+          - strong [ref=f1e30]: Início
+        - generic [ref=f1e31]:
+          - generic [ref=f1e32]:
+            - heading "Início" [level=1] [ref=f1e33]
+            - generic [ref=f1e34]: API conectada (postgres)
+          - generic [ref=f1e35]:
+            - button "Atualizar" [ref=f1e36] [cursor=pointer]:
+              - generic [aria-hidden] [ref=f1e37]: 
+              - text: Atualizar
+            - button "Ver obras" [ref=f1e38] [cursor=pointer]
+        - heading "Indicadores" [level=2] [ref=f1e39]
+        - generic [ref=f1e40]:
+          - generic [ref=f1e42]:
+            - generic [aria-hidden] [ref=f1e44]: 
+            - generic [ref=f1e45]:
+              - generic [ref=f1e46]: —
+              - generic [ref=f1e47]: Obras
+          - generic [ref=f1e49]:
+            - generic [aria-hidden] [ref=f1e51]: 
+            - generic [ref=f1e52]:
+              - generic [ref=f1e53]: —
+              - generic [ref=f1e54]: Itens de obra
+          - generic [ref=f1e56]:
+            - generic [aria-hidden] [ref=f1e58]: 
+            - generic [ref=f1e59]:
+              - generic [ref=f1e60]: —
+              - generic [ref=f1e61]: Clientes
+          - generic [ref=f1e63]:
+            - generic [aria-hidden] [ref=f1e65]: 
+            - generic [ref=f1e66]:
+              - generic [ref=f1e67]: —
+              - generic [ref=f1e68]: Esquadrias
+          - generic [ref=f1e70]:
+            - generic [aria-hidden] [ref=f1e72]: 
+            - generic [ref=f1e73]:
+              - generic [ref=f1e74]: —
+              - generic [ref=f1e75]: Materiais
+        - heading "Atalhos" [level=2] [ref=f1e76]
+        - generic [ref=f1e77]:
+          - button "Nova obra" [active] [ref=f1e79] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e80]: 
+            - text: Nova obra
+          - button "Ver obras" [ref=f1e82] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e83]: 
+            - text: Ver obras
+          - button "Buscar orçamento" [ref=f1e85] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e86]: 
+            - text: Buscar orçamento
+          - button "Cadastrar cliente" [ref=f1e88] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e89]: 
+            - text: Cadastrar cliente
+          - button "Esquadrias" [ref=f1e91] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e92]: 
+            - text: Esquadrias
+          - button "Materiais" [ref=f1e94] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e95]: 
+            - text: Materiais
+          - button "Consultar estoque" [ref=f1e97] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e98]: 
+            - text: Consultar estoque
+          - button "Sistema" [ref=f1e100] [cursor=pointer]:
+            - generic [aria-hidden] [ref=f1e101]: 
+            - text: Sistema
+        - heading "Últimas obras" [level=2] [ref=f1e102]
+        - generic [ref=f1e103]: As obras aparecem aqui quando o módulo de obras estiver pronto.
+  - status [ref=f1e104]:
+    - generic [ref=f1e105]:
+      - generic [ref=f1e106]:
+        - generic [aria-hidden] [ref=f1e107]: 
+        - text: "Nova obra: página em criação."
+      - button "Fechar" [ref=f1e108] [cursor=pointer]
