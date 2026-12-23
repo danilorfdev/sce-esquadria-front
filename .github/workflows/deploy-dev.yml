@@ -1,0 +1,98 @@
+
+name: Deploy Frontend DEV
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-dev-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build e publicação DEV
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar Angular
+        run: npm run build
+
+      - name: Conferir arquivos gerados
+        run: test -f dist/sce-esquadrias-frontend/browser/index.html
+
+      - name: Validar Secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY_B64: ${{ secrets.VPS_SSH_KEY_B64 }}
+        run: |
+          for v in VPS_HOST VPS_USER VPS_PORT VPS_SSH_KEY_B64; do
+            if [ -z "${!v}" ]; then
+              echo "Secret $v vazio ou não configurado."
+              exit 1
+            fi
+          done
+          echo "Secrets encontrados."
+
+      - name: Preparar acesso SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY_B64: ${{ secrets.VPS_SSH_KEY_B64 }}
+        run: |
+          set -eu
+
+          install -m 700 -d ~/.ssh
+          printf '%s' "$VPS_SSH_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          echo "Validando formato da chave..."
+          ssh-keygen -y -f ~/.ssh/id_ed25519 > /dev/null
+
+          echo "Buscando chave do servidor..."
+          ssh-keyscan -T 15 -p "$VPS_PORT" "$VPS_HOST" > ~/.ssh/known_hosts 2>&1
+
+          test -s ~/.ssh/known_hosts
+          echo "SSH preparado com sucesso."
+
+      - name: Testar conexão SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            -p "$VPS_PORT" \
+            -o BatchMode=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "whoami"
+
+      - name: Publicar no servidor DEV
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/id_ed25519 -p $VPS_PORT" \
+            dist/sce-esquadrias-frontend/browser/ \
+            "$VPS_USER@$VPS_HOST:/var/www/dev/front/dist/sce-esquadrias-frontend/browser/"

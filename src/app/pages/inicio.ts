@@ -32,19 +32,7 @@ interface Atalho {
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
       <div>
         <h1 class="titulo">Início</h1>
-        <div class="sub">
-          @switch (estado()) {
-            @case ('ok') {
-              API conectada ({{ banco() }})
-            }
-            @case ('fora') {
-              <span class="text-danger">API fora do ar</span>
-            }
-            @default {
-              Verificando API…
-            }
-          }
-        </div>
+    
       </div>
       <div class="d-flex gap-2">
         <src-button variante="secundaria" icone="bi-arrow-repeat" (click)="verificarApi()">
