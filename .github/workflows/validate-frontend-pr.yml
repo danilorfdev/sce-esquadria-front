@@ -1,0 +1,41 @@
+
+name: Validar Frontend PR
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - hml
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validar build Angular
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar Angular
+        run: npm run build
+
+      - name: Conferir arquivos gerados
+        run: test -f dist/sce-esquadrias-frontend/browser/index.html
+
+      - name: Validação concluída
+        run: echo "Build Angular concluído com sucesso!"
