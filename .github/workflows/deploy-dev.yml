@@ -37,31 +37,48 @@ jobs:
 
       - name: Conferir arquivos gerados
         run: test -f dist/sce-esquadrias-frontend/browser/index.html
-        
-      - name: Conferir segredos
+
+      - name: Validar Secrets
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
-          for v in VPS_HOST VPS_USER VPS_SSH_KEY; do
+          for v in VPS_HOST VPS_USER VPS_PORT VPS_SSH_KEY; do
             if [ -z "${!v}" ]; then
-              echo "O secret $v está vazio ou não existe neste repositório."
+              echo "Secret $v vazio ou não configurado."
               exit 1
             fi
           done
-
+          echo "Secrets encontrados."
 
       - name: Preparar acesso SSH
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
+          install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          ssh-keyscan -T 15 -p "$VPS_PORT" "$VPS_HOST" \
+            >> ~/.ssh/known_hosts
+
+          test -s ~/.ssh/known_hosts
+
+      - name: Testar conexão SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 \
+            -p "$VPS_PORT" \
+            -o BatchMode=yes \
+            "$VPS_USER@$VPS_HOST" \
+            "whoami"
 
       - name: Publicar no servidor DEV
         env:
@@ -72,4 +89,4 @@ jobs:
           rsync -az --delete \
             -e "ssh -i ~/.ssh/id_ed25519 -p $VPS_PORT" \
             dist/sce-esquadrias-frontend/browser/ \
-            $VPS_USER@$VPS_HOST:/var/www/dev/front/dist/sce-esquadrias-frontend/browser/
+            "$VPS_USER@$VPS_HOST:/var/www/dev/front/dist/sce-esquadrias-frontend/browser/"
