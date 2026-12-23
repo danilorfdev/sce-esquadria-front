@@ -37,6 +37,20 @@ jobs:
 
       - name: Conferir arquivos gerados
         run: test -f dist/sce-esquadrias-frontend/browser/index.html
+        
+      - name: Conferir segredos
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          for v in VPS_HOST VPS_USER VPS_SSH_KEY; do
+            if [ -z "${!v}" ]; then
+              echo "O secret $v está vazio ou não existe neste repositório."
+              exit 1
+            fi
+          done
+
 
       - name: Preparar acesso SSH
         env:
