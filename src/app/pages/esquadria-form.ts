@@ -7,6 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Rascunho, TelaComAlteracoes } from '../core/alteracoes';
 import { mensagemErro } from '../core/api';
 import {
   ANGULOS,
@@ -21,6 +22,7 @@ import {
 } from '../core/esquadrias-api';
 import { Material, MateriaisApi, NOME_GRUPO } from '../core/materiais-api';
 import { ToastService } from '../core/toast';
+import { TrilhaService } from '../core/trilha';
 import { SrcButton } from '../shared/src-button';
 
 /** Linha em edicao: o que vai para a API mais o material carregado e uma chave local. */
@@ -59,10 +61,6 @@ let proximaChave = 1;
   selector: 'app-esquadria-form',
   imports: [ReactiveFormsModule, RouterLink, SrcButton],
   template: `
-    <div class="trilha">
-      SCE › Cadastros › Esquadrias › <strong>{{ id ? form.controls.codigo.value : 'Nova' }}</strong>
-    </div>
-
     <form class="painel sce-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
       <h1 class="titulo">{{ id ? 'Editar' : 'Nova' }} esquadria</h1>
 
@@ -562,15 +560,6 @@ let proximaChave = 1;
     </form>
   `,
   styles: `
-    .trilha {
-      font-size: 0.72rem;
-      color: #94a3b8;
-
-      strong {
-        color: #e2e8f0;
-      }
-    }
-
     .painel {
       margin-top: 0.75rem;
       padding: 1.25rem 1.5rem 1.5rem;
@@ -723,11 +712,12 @@ let proximaChave = 1;
     }
   `,
 })
-export class EsquadriaForm {
+export class EsquadriaForm implements TelaComAlteracoes {
   private readonly api = inject(EsquadriasApi);
   private readonly materiaisApi = inject(MateriaisApi);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly trilha = inject(TrilhaService);
 
   /** Id da rota /cadastros/esquadrias/:id/editar. null = cadastro novo. */
   protected readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
@@ -801,9 +791,19 @@ export class EsquadriaForm {
       ),
   );
 
+  private readonly rascunho = new Rascunho(() => [
+    this.form.getRawValue(),
+    // O material carregado e a chave local nao contam: o que se salva e o materialId.
+    this.linhas().map(({ chave: _c, material: _m, ...l }) => l),
+  ]);
+
   constructor() {
     this.api.series().subscribe({ next: (s) => this.series.set(s), error: () => undefined });
     if (this.id !== null) this.carregar(this.id);
+  }
+
+  temAlteracoes(): boolean {
+    return this.rascunho.mudou();
   }
 
   protected invalido(campo: keyof typeof this.form.controls): boolean {
@@ -982,6 +982,7 @@ export class EsquadriaForm {
       next: (e) => {
         this.salvando.set(false);
         this.toast.mostrar(`Esquadria ${e.codigo} salva.`);
+        this.rascunho.marcarSalvo();
         void this.router.navigateByUrl('/cadastros/esquadrias');
       },
       error: (e: unknown) => {
@@ -1050,6 +1051,8 @@ export class EsquadriaForm {
     this.api.buscar(id).subscribe({
       next: (e) => {
         this.preencher(e);
+        this.rascunho.marcarSalvo();
+        this.trilha.nomear('esquadria', e.codigo);
         this.carregando.set(false);
       },
       error: (err: unknown) => {

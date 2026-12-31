@@ -13,6 +13,8 @@ import {
   ResultadoPreco,
   Valores,
 } from '../core/obras-api';
+import { TrilhaService } from '../core/trilha';
+import { UltimasObras } from '../core/ultimas-obras';
 import { moeda, numero } from '../shared/formato';
 import { SrcButton } from '../shared/src-button';
 
@@ -103,14 +105,6 @@ const VALORES: { chave: keyof Valores; nome: string }[] = [
     }
   `,
   template: `
-    <div class="trilha">
-      SCE › <a routerLink="/obras">Obras</a> ›
-      @if (resultado(); as r) {
-        <a [routerLink]="['/obras', r.obra.id]">{{ r.obra.numero }}</a> ›
-      }
-      <strong>Cálculo</strong>
-    </div>
-
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
         <h1 class="titulo">Cálculo da obra {{ resultado()?.obra?.numero }}</h1>
@@ -849,6 +843,9 @@ export class ObraCalculo {
     (this.resultado()?.vidros ?? []).reduce((t, v) => t + v.m2, 0),
   );
 
+  private readonly trilha = inject(TrilhaService);
+  private readonly ultimas = inject(UltimasObras);
+
   constructor() {
     this.calcular();
     this.carregarPreco();
@@ -937,6 +934,8 @@ export class ObraCalculo {
       .subscribe({
         next: (r) => {
           this.resultado.set(r);
+          this.trilha.nomear('obra', r.obra.numero);
+          this.ultimas.registrar(r.obra);
           this.carregando.set(false);
         },
         error: (e: unknown) => {

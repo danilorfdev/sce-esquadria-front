@@ -5,53 +5,43 @@
   </output>
 }
 
-<div class="app-shell" [class.logado]="auth.logado()">
+<div class="app-shell" [class.logado]="auth.logado()" [class.recolhido]="recolhido()">
   @if (auth.usuario(); as usuario) {
-    <!-- Barra do topo: so no celular, para abrir o menu. -->
-    <header class="app-topo d-md-none">
-      <button
-        type="button"
-        class="btn btn-sm btn-outline-secondary"
-        data-bs-toggle="offcanvas"
-        data-bs-target="#menu"
-        aria-controls="menu"
-        aria-label="Abrir menu"
-      >
-        <i class="bi bi-list" aria-hidden="true"></i>
-      </button>
-      <span class="app-marca">SCE <span>Esquadrias</span></span>
-    </header>
-
     <aside class="app-sidebar">
       <div class="app-menu offcanvas-md offcanvas-start" id="menu" tabindex="-1" aria-label="Menu">
         <a class="app-marca" routerLink="/" data-bs-dismiss="offcanvas" data-bs-target="#menu"
-          >SCE <span>Esquadrias</span></a
+          title="Ir para o início"
+          >SCE <span class="app-rotulo">Esquadrias</span></a
         >
 
         <nav class="app-nav">
           @for (grupo of menu; track grupo.titulo) {
-            <div class="app-nav-titulo">{{ grupo.titulo }}</div>
+            <div class="app-nav-titulo"><span class="app-rotulo">{{ grupo.titulo }}</span></div>
             @for (item of grupo.itens; track item.rotulo) {
               @if (item.rota) {
                 <a
                   class="app-nav-item"
                   [routerLink]="item.rota"
+                  [title]="item.rotulo"
                   routerLinkActive="ativo"
                   [routerLinkActiveOptions]="{ exact: item.exata ?? false }"
                   data-bs-dismiss="offcanvas"
                   data-bs-target="#menu"
                 >
-                  <i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.rotulo }}
+                  <i class="bi {{ item.icone }}" aria-hidden="true"></i
+                  ><span class="app-rotulo">{{ item.rotulo }}</span>
                 </a>
               } @else {
                 <button
                   type="button"
                   class="app-nav-item"
+                  [title]="item.rotulo"
                   data-bs-dismiss="offcanvas"
                   data-bs-target="#menu"
                   (click)="toast.emCriacao(item.rotulo)"
                 >
-                  <i class="bi {{ item.icone }}" aria-hidden="true"></i>{{ item.rotulo }}
+                  <i class="bi {{ item.icone }}" aria-hidden="true"></i
+                  ><span class="app-rotulo">{{ item.rotulo }}</span>
                 </button>
               }
             }
@@ -59,19 +49,122 @@
         </nav>
 
         <div class="app-usuario">
-          <span class="text-truncate" data-teste="usuario" [title]="usuario.email">
-            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ usuario.nome }}
+          <span class="text-truncate" data-teste="usuario" [title]="usuario.nome + ' · ' + usuario.email">
+            <i class="bi bi-person-circle" aria-hidden="true"></i
+            ><span class="app-rotulo ms-1">{{ usuario.nome }}</span>
           </span>
-          <src-button variante="secundaria" tamanho="sm" (click)="auth.sair()">Sair</src-button>
+          <div class="app-sair">
+            <span class="app-versao" data-teste="versao" title="Versão do sistema">v{{ versao }}</span>
+            <src-button
+              variante="secundaria"
+              tamanho="sm"
+              icone="bi-box-arrow-right"
+              title="Encerrar a sessão e voltar ao login"
+              (click)="sair()"
+              ><span class="app-rotulo">Sair</span></src-button
+            >
+          </div>
         </div>
       </div>
     </aside>
   }
 
-  <main class="app-conteudo">
-    <router-outlet />
-  </main>
+  <div class="app-corpo">
+    @if (auth.usuario(); as usuario) {
+      <header class="app-topo">
+        <!-- No celular o botao abre o menu; no computador, recolhe para so os icones. -->
+        <button
+          type="button"
+          class="app-topo-botao d-md-none"
+          data-bs-toggle="offcanvas"
+          data-bs-target="#menu"
+          aria-controls="menu"
+          aria-label="Abrir menu"
+          title="Abrir o menu"
+        >
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="app-topo-botao d-none d-md-inline-flex"
+          data-teste="recolher"
+          aria-controls="menu"
+          [attr.aria-expanded]="!recolhido()"
+          [attr.aria-label]="recolhido() ? 'Expandir menu' : 'Recolher menu'"
+          [title]="recolhido() ? 'Expandir o menu lateral' : 'Recolher o menu e deixar só os ícones'"
+          (click)="alternarMenu()"
+        >
+          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+        </button>
+        <src-trilha />
+
+        <div class="dropdown">
+          <button
+            type="button"
+            class="app-topo-botao"
+            data-teste="config"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+            aria-label="Configurações da conta"
+            title="Abrir as opções da sua conta"
+          >
+            <i class="bi bi-gear" aria-hidden="true"></i>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end app-config">
+            <div class="app-config-usuario">
+              <strong [title]="usuario.nome">{{ usuario.nome }}</strong>
+              <span data-teste="email" [title]="usuario.email">{{ usuario.email }}</span>
+            </div>
+            <hr class="dropdown-divider" />
+            <a
+              class="dropdown-item"
+              routerLink="/conta/perfil"
+              title="Alterar seus dados de acesso e a senha"
+            >
+              <i class="bi bi-person" aria-hidden="true"></i>Meu perfil
+            </a>
+            <button
+              type="button"
+              class="dropdown-item"
+              title="Encerrar a sessão e voltar ao login"
+              (click)="sair()"
+            >
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair
+            </button>
+          </div>
+        </div>
+      </header>
+    }
+
+    <main class="app-conteudo">
+      <router-outlet />
+    </main>
+  </div>
 </div>
+
+@if (confirmacao.pergunta(); as p) {
+  <src-modal
+    [titulo]="p.titulo"
+    icone="bi-exclamation-triangle"
+    (fechar)="confirmacao.responder(false)"
+  >
+    {{ p.texto }}
+    <src-button
+      acoes
+      variante="perigo"
+      [title]="p.dicaConfirmar"
+      (click)="confirmacao.responder(true)"
+      >{{ p.confirmar }}</src-button
+    >
+    <src-button
+      acoes
+      data-foco
+      [title]="p.dicaCancelar"
+      (click)="confirmacao.responder(false)"
+      >{{ p.cancelar }}</src-button
+    >
+  </src-modal>
+}
 
 <div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite">
   @for (aviso of toast.avisos(); track aviso.id) {

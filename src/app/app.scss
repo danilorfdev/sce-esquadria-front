@@ -1,9 +1,13 @@
 $largura-menu: 198px;
+$largura-recolhido: 60px;
 $painel: #0f172a;
 $borda: #1e293b;
 
-.app-conteudo {
+.app-corpo {
   min-width: 0;
+}
+
+.app-conteudo {
   padding: 1rem;
 }
 
@@ -25,9 +29,29 @@ $borda: #1e293b;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.5rem 1rem;
+  height: 48px;
+  padding: 0 1rem;
   background: $painel;
   border-bottom: 1px solid $borda;
+}
+
+.app-topo-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 1.05rem;
+  color: #cbd5e1;
+  background: none;
+  border: 0;
+  border-radius: 0.4rem;
+
+  &:hover {
+    color: #fff;
+    background: $borda;
+  }
 }
 
 .app-menu {
@@ -102,6 +126,52 @@ $borda: #1e293b;
   border-top: 1px solid $borda;
 }
 
+.app-sair {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.app-versao {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.app-config {
+  --bs-dropdown-bg: #{$painel};
+  --bs-dropdown-border-color: #263348;
+  --bs-dropdown-link-color: #cbd5e1;
+  --bs-dropdown-link-hover-color: #fff;
+  --bs-dropdown-link-hover-bg: #{$borda};
+  --bs-dropdown-link-active-bg: #{$borda};
+  --bs-dropdown-font-size: 0.85rem;
+  width: 240px;
+
+  .dropdown-item .bi {
+    margin-right: 0.6rem;
+    color: #94a3b8;
+  }
+}
+
+.app-config-usuario {
+  padding: 0.25rem 1rem;
+
+  strong,
+  span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+}
+
 @media (min-width: 768px) {
   .app-shell.logado {
     display: flex;
@@ -115,14 +185,67 @@ $borda: #1e293b;
     height: 100vh;
     background: $painel;
     border-right: 1px solid $borda;
+    transition: flex-basis 0.15s ease;
   }
 
   .app-menu {
     height: 100%;
   }
 
-  .app-conteudo {
+  .app-corpo {
     flex: 1;
+  }
+
+  .app-topo {
+    padding: 0 1.6rem 0 1rem;
+  }
+
+  .logado .app-conteudo {
     padding: 1rem 1.6rem 2rem;
+  }
+
+  /* So icones. O texto some da tela, mas continua para o leitor de tela. */
+  .recolhido {
+    .app-sidebar {
+      flex-basis: $largura-recolhido;
+    }
+
+    .app-rotulo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .app-menu .app-marca {
+      padding-inline: 0;
+      text-align: center;
+    }
+
+    .app-nav-item {
+      justify-content: center;
+      padding-block: 0.55rem;
+      font-size: 1.05rem;
+    }
+
+    .app-nav-titulo {
+      height: 1px;
+      margin: 0.6rem 0.4rem;
+      padding: 0;
+      background: $borda;
+    }
+
+    .app-usuario {
+      flex-direction: column;
+      padding-inline: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar {
+    transition: none !important;
   }
 }

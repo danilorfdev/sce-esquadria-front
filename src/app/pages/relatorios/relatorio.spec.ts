@@ -46,6 +46,31 @@ describe('relatórios da obra', () => {
     expect(texto).not.toContain('Peso unit.');
   });
 
+  it('cabeçalho com a logo e os dados da empresa', () => {
+    const logo = 'data:image/png;base64,iVBORw0KGgo=';
+    const parametros = {
+      ...D.parametros,
+      empresaNome: 'Exemplo',
+      empresaRazaoSocial: 'Exemplo Ltda',
+      empresaCnpj: '11.222.333/0001-81',
+      empresaRua: 'Rua A',
+      empresaNumero: '100',
+      empresaCidade: 'Belo Horizonte',
+      empresaUf: 'MG',
+      empresaTelefone: '(31) 3333-4444',
+      empresaSite: 'www.exemplo.com',
+    };
+    const el = desenhar(RelOrcamento, 'planilha-orcamento', {}, { ...D, logo, parametros });
+    expect(el.querySelector<HTMLImageElement>('.cab .logo')!.src).toBe(logo);
+    expect(el.querySelector('.empresa')!.textContent!.trim()).toBe('Exemplo');
+    const linhas = [...el.querySelectorAll('.identidade .apagado')].map((l) => l.textContent);
+    expect(linhas).toEqual([
+      'Exemplo Ltda · CNPJ 11.222.333/0001-81',
+      'Rua A, 100 - Belo Horizonte/MG',
+      '(31) 3333-4444 · www.exemplo.com',
+    ]);
+  });
+
   it('planilha de especificação mostra os pesos e as considerações', () => {
     const texto = desenhar(RelOrcamento, 'planilha-orcamento', { comPesos: true }).textContent!;
     expect(texto).toContain('Planilha de especificação');
@@ -140,6 +165,7 @@ describe('relatórios da obra', () => {
     http.expectOne(`${API}/obras/9`).flush(D.obra);
     http.expectOne(`${API}/obras/9/calculo?contramarco=true`).flush(D.calculo);
     http.expectOne(`${API}/parametros`).flush(D.parametros);
+    http.expectOne(`${API}/parametros/logo`).flush({ logo: null });
     http.expectOne(`${API}/cores`).flush(D.cores);
     f.detectChanges();
     const el = f.nativeElement as HTMLElement;

@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { mensagemErro } from '../../core/api';
 import { ObrasApi } from '../../core/obras-api';
+import { TrilhaService } from '../../core/trilha';
+import { UltimasObras } from '../../core/ultimas-obras';
 import { RELATORIOS } from './catalogo';
 
 /** Menu dos relatorios de uma obra. */
@@ -48,11 +50,6 @@ import { RELATORIOS } from './catalogo';
     }
   `,
   template: `
-    <div class="trilha">
-      SCE › <a routerLink="/obras">Obras</a> ›
-      <a [routerLink]="['/obras', id]">{{ numero() || 'Obra' }}</a> ›
-      <strong>Relatórios</strong>
-    </div>
     <h1 class="titulo">Relatórios da obra {{ numero() }}</h1>
     <div class="sub mb-3">{{ nome() }}</div>
 
@@ -86,10 +83,19 @@ export class Relatorios {
   protected readonly nome = signal('');
   protected readonly erro = signal<string | null>(null);
 
+  private readonly trilha = inject(TrilhaService);
+  private readonly ultimas = inject(UltimasObras);
+
   constructor() {
     this.api.buscar(this.id).subscribe({
       next: (o) => {
         this.numero.set(o.numero);
+        this.trilha.nomear('obra', o.numero);
+        this.ultimas.registrar({
+          id: o.id,
+          nome: o.nome,
+          cliente: o.cliente?.nome ?? o.nomeCliente,
+        });
         this.nome.set(o.nome);
       },
       error: (e: unknown) => this.erro.set(mensagemErro(e)),

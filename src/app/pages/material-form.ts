@@ -11,8 +11,9 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Rascunho, TelaComAlteracoes } from '../core/alteracoes';
 import { mensagemErro } from '../core/api';
-import { Cliente, ClientesApi } from '../core/clientes-api';
+import { Fornecedor, FornecedoresApi } from '../core/fornecedores-api';
 import {
   DadosMaterial,
   FABRICANTES,
@@ -25,6 +26,7 @@ import {
   TipoSecao,
 } from '../core/materiais-api';
 import { ToastService } from '../core/toast';
+import { TrilhaService } from '../core/trilha';
 import { SrcButton } from '../shared/src-button';
 
 const GRUPOS_VALIDOS: GrupoMaterial[] = ['01', '02', '03'];
@@ -40,10 +42,6 @@ function valorMetroDoTipoP(grupo: AbstractControl): ValidationErrors | null {
   selector: 'app-material-form',
   imports: [ReactiveFormsModule, RouterLink, SrcButton],
   template: `
-    <div class="trilha">
-      SCE › Cadastros › Materiais › <strong>{{ id ? 'Editar' : 'Novo' }}</strong>
-    </div>
-
     <form class="painel sce-form" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
       <h1 class="titulo">{{ id ? 'Editar' : 'Novo' }} material</h1>
 
@@ -403,8 +401,8 @@ function valorMetroDoTipoP(grupo: AbstractControl): ValidationErrors | null {
           <legend><i class="bi bi-truck" aria-hidden="true"></i> Fornecedores</legend>
           @if (fornecedoresDisponiveis().length === 0) {
             <p class="apagado mb-2">
-              Nenhum cliente marcado como fornecedor.
-              <a routerLink="/clientes/novo">Cadastrar fornecedor</a>
+              Nenhum fornecedor cadastrado.
+              <a routerLink="/fornecedores/novo">Cadastrar fornecedor</a>
             </p>
           }
           @for (linha of form.controls.fornecedores.controls; track linha; let i = $index) {
@@ -563,15 +561,6 @@ function valorMetroDoTipoP(grupo: AbstractControl): ValidationErrors | null {
     </form>
   `,
   styles: `
-    .trilha {
-      font-size: 0.72rem;
-      color: #94a3b8;
-
-      strong {
-        color: #e2e8f0;
-      }
-    }
-
     .painel {
       margin-top: 0.75rem;
       padding: 1.25rem 1.5rem 1.5rem;
@@ -648,11 +637,12 @@ function valorMetroDoTipoP(grupo: AbstractControl): ValidationErrors | null {
     }
   `,
 })
-export class MaterialForm {
+export class MaterialForm implements TelaComAlteracoes {
   private readonly api = inject(MateriaisApi);
-  private readonly clientesApi = inject(ClientesApi);
+  private readonly fornecedoresApi = inject(FornecedoresApi);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly trilha = inject(TrilhaService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   private readonly rota = inject(ActivatedRoute).snapshot.paramMap;
@@ -667,7 +657,7 @@ export class MaterialForm {
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly mostrarErros = signal(false);
-  protected readonly fornecedoresDisponiveis = signal<Cliente[]>([]);
+  protected readonly fornecedoresDisponiveis = signal<Fornecedor[]>([]);
   /** Chave no SCE antigo, quando o material veio da importacao. */
   protected readonly codigoAntigo = signal<string | null>(null);
   protected readonly grupo = signal<GrupoMaterial>(this.grupoInicial());
@@ -716,6 +706,8 @@ export class MaterialForm {
     equivalencias: this.fb.array<FormGroup<LinhaEquivalencia>>([]),
   });
 
+  private readonly rascunho = new Rascunho(() => this.form.getRawValue());
+
   constructor() {
     // So o detalhe do grupo escolhido vale: os outros ficam desabilitados (fora da validacao e do valor).
     this.form.controls.grupo.valueChanges.pipe(takeUntilDestroyed()).subscribe((grupo) => {
@@ -724,12 +716,16 @@ export class MaterialForm {
     });
     this.ativarDetalhe(this.grupo());
 
-    this.clientesApi.listar().subscribe({
-      next: (lista) => this.fornecedoresDisponiveis.set(lista.filter((c) => c.fornecedor)),
+    this.fornecedoresApi.listar().subscribe({
+      next: (lista) => this.fornecedoresDisponiveis.set(lista),
       error: () => this.fornecedoresDisponiveis.set([]),
     });
 
     if (this.id !== null) this.carregar(this.id);
+  }
+
+  temAlteracoes(): boolean {
+    return this.rascunho.mudou();
   }
 
   protected invalido(controle: AbstractControl): boolean {
@@ -802,6 +798,7 @@ export class MaterialForm {
       next: (m) => {
         this.salvando.set(false);
         this.toast.mostrar(`Material ${m.codigo} salvo.`);
+        this.rascunho.marcarSalvo();
         void this.router.navigateByUrl('/cadastros/materiais');
       },
       error: (e: unknown) => {
@@ -884,6 +881,8 @@ export class MaterialForm {
     this.api.buscar(id).subscribe({
       next: (m) => {
         this.preencher(m);
+        this.rascunho.marcarSalvo();
+        this.trilha.nomear('material', m.codigo);
         this.carregando.set(false);
       },
       error: (e: unknown) => {

@@ -5,6 +5,8 @@ import { catchError, forkJoin, of, throwError } from 'rxjs';
 import { mensagemErro } from '../../core/api';
 import { CoresApi } from '../../core/cores-api';
 import { ObrasApi } from '../../core/obras-api';
+import { TrilhaService } from '../../core/trilha';
+import { UltimasObras } from '../../core/ultimas-obras';
 import { ParametrosApi } from '../../core/parametros-api';
 import { SrcButton } from '../../shared/src-button';
 import {
@@ -56,12 +58,6 @@ const CUSTOS: TipoRelatorio[] = ['analise-custo', 'analise-custo-resumo', 'acess
   `,
   template: `
     <div class="nao-imprimir">
-      <div class="trilha">
-        SCE › <a routerLink="/obras">Obras</a> ›
-        <a [routerLink]="['/obras', id]">{{ dados()?.obra?.numero ?? 'Obra' }}</a> ›
-        <a [routerLink]="['/obras', id, 'relatorios']">Relatórios</a> ›
-        <strong>{{ info()?.nome }}</strong>
-      </div>
       <h1 class="titulo">{{ info()?.nome }}</h1>
 
       <div class="barra-rel">
@@ -192,6 +188,8 @@ const CUSTOS: TipoRelatorio[] = ['analise-custo', 'analise-custo-resumo', 'acess
 export class Relatorio {
   private readonly rota = inject(ActivatedRoute);
   private readonly obras = inject(ObrasApi);
+  private readonly trilha = inject(TrilhaService);
+  private readonly ultimas = inject(UltimasObras);
   private readonly parametrosApi = inject(ParametrosApi);
   private readonly coresApi = inject(CoresApi);
 
@@ -220,6 +218,7 @@ export class Relatorio {
       this.erro.set('Relatório não encontrado.');
       return;
     }
+    this.trilha.nomear('relatorio', this.info()!.nome);
     // Sem preco formado a API responde 400: os relatorios mostram os valores de venda em branco.
     const preco = this.obras
       .preco(this.id)
@@ -232,12 +231,20 @@ export class Relatorio {
       obra: this.obras.buscar(this.id),
       calculo: this.obras.calculo(this.id),
       parametros: this.parametrosApi.obter(),
+      // Sem a logo o relatorio ainda serve.
+      logo: this.parametrosApi.logo().pipe(catchError(() => of(null))),
       cores: this.coresApi.listar(),
       preco,
       composicao: this.tipo === 'composicao' ? this.obras.composicaoObra(this.id) : of(null),
     }).subscribe({
       next: (d) => {
         this.dados.set(d);
+        this.trilha.nomear('obra', d.obra.numero);
+        this.ultimas.registrar({
+          id: d.obra.id,
+          nome: d.obra.nome,
+          cliente: d.obra.cliente?.nome ?? d.obra.nomeCliente,
+        });
         this.carregando.set(false);
       },
       error: (e: unknown) => {

@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { Observable, catchError, map, throwError } from 'rxjs';
+import { Observable, catchError, map, tap, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { apiUrl } from './api';
 
@@ -9,6 +9,19 @@ export interface UsuarioLogado {
   id: number;
   nome: string;
   email: string;
+}
+
+export interface Perfil extends UsuarioLogado {
+  /** So os digitos, com DDD. */
+  telefone: string | null;
+}
+
+/** Corpo de PATCH auth/perfil. A senha atual so e exigida para trocar o e-mail. */
+export interface DadosPerfil {
+  nome: string;
+  email: string;
+  telefone: string | null;
+  senhaAtual?: string;
 }
 
 /** Corpo de POST auth/cadastro. */
@@ -82,6 +95,30 @@ export class AuthService {
     return this.http
       .post<{ mensagem: string }>(apiUrl('auth', 'redefinir-senha'), { token, senha })
       .pipe(map((r) => r.mensagem));
+  }
+
+  perfil(): Observable<Perfil> {
+    return this.http.get<Perfil>(apiUrl('auth', 'perfil'));
+  }
+
+  /** Altera o proprio perfil e atualiza o nome mostrado no menu. */
+  alterarPerfil(dados: DadosPerfil): Observable<Perfil> {
+    return this.http
+      .patch<Perfil>(apiUrl('auth', 'perfil'), dados)
+      .pipe(tap(({ id, nome, email }) => this.atualizarUsuario({ id, nome, email })));
+  }
+
+  trocarSenha(senhaAtual: string, novaSenha: string): Observable<string> {
+    return this.http
+      .post<{ mensagem: string }>(apiUrl('auth', 'trocar-senha'), { senhaAtual, novaSenha })
+      .pipe(map((r) => r.mensagem));
+  }
+
+  private atualizarUsuario(usuario: UsuarioLogado): void {
+    const atual = this.sessao();
+    if (!atual) return;
+    const manter = localStorage.getItem(CHAVE_SESSAO) !== null;
+    this.guardarSessao({ ...atual, usuario }, manter);
   }
 
   sair(): void {

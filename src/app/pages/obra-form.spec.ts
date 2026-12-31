@@ -44,6 +44,10 @@ const OBRA = {
   observacoes: null,
   cores: [{ corCodigo: 'PRETO', valorKg: 9 }],
   itens: [],
+  situacao: 'elaboracao',
+  valorEnviado: null,
+  enviadoEm: null,
+  respondidoEm: null,
 };
 
 function criar<T>(componente: Type<T>, params: Record<string, string>) {
@@ -100,12 +104,46 @@ describe('ObraForm', () => {
     expect(pedido.request.body.numero).toBeUndefined();
   });
 
+  it('marca como enviado sem perder o que está na tela e registra nas últimas obras', () => {
+    localStorage.clear();
+    const { fixture, http, el } = iniciarObra({ id: '9' });
+    http.expectOne(`${API}/obras/9`).flush(OBRA);
+    fixture.detectChanges();
+    expect(JSON.parse(localStorage.getItem('sce.obras.ultimas')!)[0]).toMatchObject({
+      id: 9,
+      nome: 'RESIDENCIA SILVA',
+      cliente: 'JOAO',
+    });
+
+    const enviar = el.querySelector<HTMLButtonElement>('src-situacao src-button button')!;
+    digitar(el, 'nome', 'Outro nome');
+    enviar.click();
+    fixture.detectChanges();
+    http.expectNone(`${API}/obras/9/situacao`);
+    expect(el.querySelector('src-situacao [role="alert"]')?.textContent).toContain('Salve');
+
+    digitar(el, 'nome', OBRA.nome);
+    enviar.click();
+    const pedido = http.expectOne(`${API}/obras/9/situacao`);
+    expect(pedido.request.body.situacao).toBe('enviado');
+    pedido.flush({
+      situacao: 'enviado',
+      valorEnviado: 1500,
+      enviadoEm: '2026-12-02',
+      respondidoEm: null,
+    });
+    fixture.detectChanges();
+    expect(el.querySelector('[data-teste="situacao"]')?.textContent).toBe('Enviado');
+    expect(el.querySelector('src-situacao')?.textContent).toContain('enviado em 02/12/2026');
+    expect(fixture.componentInstance.temAlteracoes()).toBe(false);
+  });
+
   it('lança item achando a esquadria pelo código e mostra a tolerância', () => {
     const { fixture, http, el } = iniciarObra({ id: '9' });
     http.expectOne(`${API}/obras/9`).flush(OBRA);
     fixture.detectChanges();
 
-    el.querySelector<HTMLButtonElement>('section src-button button')!.click();
+    el.querySelector<HTMLButtonElement>('section h2 + src-button button')!.click();
     fixture.detectChanges();
     http.expectOne(`${API}/esquadrias`).flush([ESQUADRIA]);
     http.expectOne((r) => r.url === `${API}/materiais`).flush([]);

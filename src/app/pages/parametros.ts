@@ -1,34 +1,20 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Rascunho, TelaComAlteracoes } from '../core/alteracoes';
 import { mensagemErro } from '../core/api';
 import { Parametros, ParametrosApi } from '../core/parametros-api';
 import { ToastService } from '../core/toast';
 import { SrcButton } from '../shared/src-button';
 
-type CampoTexto =
-  | 'empresaNome'
-  | 'empresaCnpj'
-  | 'empresaEndereco'
-  | 'empresaTelefone'
-  | 'empresaEmail'
-  | 'observacoesOrcamento';
+/** Os dados da empresa e as observacoes do orcamento ficam em Minha conta > Dados do relatorio. */
 type CampoNumero = Exclude<
   keyof Parametros,
-  'maoObraPor' | 'maoObraSobre' | 'atualizadoEm' | CampoTexto
+  | 'maoObraPor'
+  | 'maoObraSobre'
+  | 'atualizadoEm'
+  | 'observacoesOrcamento'
+  | `empresa${string}`
 >;
-
-const CAMPOS_EMPRESA: {
-  campo: Exclude<CampoTexto, 'observacoesOrcamento'>;
-  rotulo: string;
-  max: number;
-  col: string;
-}[] = [
-  { campo: 'empresaNome', rotulo: 'Nome da empresa', max: 80, col: 'col-12 col-md-6' },
-  { campo: 'empresaCnpj', rotulo: 'CNPJ', max: 20, col: 'col-6 col-md-3' },
-  { campo: 'empresaTelefone', rotulo: 'Telefone', max: 40, col: 'col-6 col-md-3' },
-  { campo: 'empresaEndereco', rotulo: 'Endereço', max: 120, col: 'col-12 col-md-8' },
-  { campo: 'empresaEmail', rotulo: 'E-mail', max: 80, col: 'col-12 col-md-4' },
-];
 
 interface Grupo {
   titulo: string;
@@ -89,7 +75,6 @@ const GRUPOS: Grupo[] = [
   imports: [ReactiveFormsModule, SrcButton],
   styleUrl: '../shared/tela.scss',
   template: `
-    <div class="trilha">SCE › Administração › <strong>Parâmetros</strong></div>
     <h1 class="titulo">Parâmetros do sistema</h1>
     <div class="sub">Valores usados no cálculo das obras.</div>
 
@@ -175,36 +160,6 @@ const GRUPOS: Grupo[] = [
           </div>
         </fieldset>
 
-        <fieldset class="secao">
-          <legend class="h6">Empresa (cabeçalho dos relatórios)</legend>
-          <div class="row g-3">
-            @for (c of camposEmpresa; track c.campo) {
-              <div [class]="c.col">
-                <label class="form-label small" [for]="c.campo">{{ c.rotulo }}</label>
-                <input
-                  [id]="c.campo"
-                  class="form-control form-control-sm"
-                  [maxlength]="c.max"
-                  [formControlName]="c.campo"
-                />
-              </div>
-            }
-            <div class="col-12">
-              <label class="form-label small" for="observacoesOrcamento"
-                >Observações da planilha de orçamento</label
-              >
-              <textarea
-                id="observacoesOrcamento"
-                class="form-control form-control-sm"
-                rows="3"
-                maxlength="2000"
-                formControlName="observacoesOrcamento"
-                placeholder="Validade da proposta, prazo de entrega, condições de pagamento…"
-              ></textarea>
-            </div>
-          </div>
-        </fieldset>
-
         <div class="rodape">
           <src-button variante="secundaria" (click)="carregar()">Descartar</src-button>
           <src-button tipo="submit" icone="bi-check-lg" [carregando]="salvando()"
@@ -215,13 +170,12 @@ const GRUPOS: Grupo[] = [
     }
   `,
 })
-export class ParametrosPage {
+export class ParametrosPage implements TelaComAlteracoes {
   private readonly api = inject(ParametrosApi);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly grupos = GRUPOS;
-  protected readonly camposEmpresa = CAMPOS_EMPRESA;
   protected readonly carregando = signal(true);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
@@ -240,16 +194,16 @@ export class ParametrosPage {
     ...this.numeros,
     maoObraPor: this.fb.control<'K' | 'H'>('K'),
     maoObraSobre: this.fb.control<'L' | 'B'>('L'),
-    empresaNome: this.fb.control<string | null>(null),
-    empresaCnpj: this.fb.control<string | null>(null),
-    empresaEndereco: this.fb.control<string | null>(null),
-    empresaTelefone: this.fb.control<string | null>(null),
-    empresaEmail: this.fb.control<string | null>(null),
-    observacoesOrcamento: this.fb.control<string | null>(null),
   });
+
+  private readonly rascunho = new Rascunho(() => this.form.getRawValue());
 
   constructor() {
     this.carregar();
+  }
+
+  temAlteracoes(): boolean {
+    return this.rascunho.mudou();
   }
 
   protected controle(campo: CampoNumero): FormControl<number> {
@@ -261,6 +215,7 @@ export class ParametrosPage {
     this.api.obter().subscribe({
       next: (p) => {
         this.form.reset(p);
+        this.rascunho.marcarSalvo();
         this.carregando.set(false);
       },
       error: (e: unknown) => {
@@ -287,6 +242,7 @@ export class ParametrosPage {
     this.api.atualizar(dados).subscribe({
       next: (p) => {
         this.form.reset(p);
+        this.rascunho.marcarSalvo();
         this.salvando.set(false);
         this.toast.mostrar('Parâmetros salvos.');
       },

@@ -5,21 +5,16 @@ import { Cliente, ClientesApi } from '../core/clientes-api';
 import { ToastService } from '../core/toast';
 import { mascaraCnpj, mascaraCpf, mascaraTelefone } from '../shared/mascaras';
 import { SrcButton } from '../shared/src-button';
+import { normalizar } from '../shared/texto';
 
 type Visao = 'cards' | 'lista';
 
 const CHAVE_VISAO = 'sce.clientes.visao';
 
-/** Sem acento e em minusculas, para a busca achar "Vidracaria" em "Vidraçaria". */
-const normalizar = (texto: string): string =>
-  texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 @Component({
   selector: 'app-clientes',
   imports: [RouterLink, SrcButton],
   template: `
-    <div class="trilha">SCE › <strong>Clientes</strong></div>
-
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
         <h1 class="titulo">Clientes</h1>
@@ -33,7 +28,9 @@ const normalizar = (texto: string): string =>
           }
         </div>
       </div>
-      <src-button icone="bi-plus-lg" routerLink="/clientes/novo">Novo cliente</src-button>
+      <src-button icone="bi-plus-lg" routerLink="/clientes/novo" title="Cadastrar um novo cliente"
+        >Novo cliente</src-button
+      >
     </div>
 
     <div class="barra">
@@ -89,7 +86,11 @@ const normalizar = (texto: string): string =>
         <div class="vazio">
           <i class="bi bi-people" aria-hidden="true"></i>
           <p>Nenhum cliente cadastrado ainda.</p>
-          <src-button icone="bi-plus-lg" routerLink="/clientes/novo">
+          <src-button
+            icone="bi-plus-lg"
+            routerLink="/clientes/novo"
+            title="Cadastrar o primeiro cliente"
+          >
             Cadastrar o primeiro
           </src-button>
         </div>
@@ -98,7 +99,12 @@ const normalizar = (texto: string): string =>
       <div class="vazio">
         <i class="bi bi-search" aria-hidden="true"></i>
         <p>Nenhum cadastro encontrado para "{{ busca().trim() }}".</p>
-        <src-button variante="secundaria" (click)="busca.set('')">Limpar busca</src-button>
+        <src-button
+          variante="secundaria"
+          title="Limpar a busca e ver todos os clientes"
+          (click)="busca.set('')"
+          >Limpar busca</src-button
+        >
       </div>
     } @else if (visao() === 'cards') {
       <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-3">
@@ -118,11 +124,8 @@ const normalizar = (texto: string): string =>
               </header>
 
               <div class="etiquetas">
-                @if (c.cliente) {
-                  <span class="etiqueta azul">Cliente</span>
-                }
                 @if (c.fornecedor) {
-                  <span class="etiqueta laranja">Fornecedor</span>
+                  <span class="etiqueta laranja">Também fornecedor</span>
                 }
                 <span class="etiqueta">{{ c.pessoa === 'J' ? 'Jurídica' : 'Física' }}</span>
               </div>
@@ -153,6 +156,7 @@ const normalizar = (texto: string): string =>
                   variante="secundaria"
                   tamanho="sm"
                   icone="bi-pencil"
+                  [title]="'Editar o cadastro de ' + c.nome"
                   [routerLink]="['/clientes', c.id, 'editar']"
                 >
                   Editar
@@ -161,6 +165,7 @@ const normalizar = (texto: string): string =>
                   variante="perigo"
                   tamanho="sm"
                   icone="bi-trash"
+                  [title]="'Excluir o cadastro de ' + c.nome"
                   [carregando]="excluindo() === c.id"
                   (click)="excluir(c)"
                 >
@@ -200,11 +205,9 @@ const normalizar = (texto: string): string =>
                 <td class="d-none d-xl-table-cell">{{ c.email || '—' }}</td>
                 <td>
                   <div class="etiquetas mb-0">
-                    @if (c.cliente) {
-                      <span class="etiqueta azul">Cliente</span>
-                    }
+                    <span class="etiqueta">{{ c.pessoa === 'J' ? 'Jurídica' : 'Física' }}</span>
                     @if (c.fornecedor) {
-                      <span class="etiqueta laranja">Fornecedor</span>
+                      <span class="etiqueta laranja">Também fornecedor</span>
                     }
                   </div>
                 </td>
@@ -234,15 +237,6 @@ const normalizar = (texto: string): string =>
     }
   `,
   styles: `
-    .trilha {
-      font-size: 0.72rem;
-      color: #94a3b8;
-
-      strong {
-        color: #e2e8f0;
-      }
-    }
-
     .titulo {
       margin: 0.6rem 0 0.25rem;
       font-size: 1.4rem;
@@ -374,11 +368,6 @@ const normalizar = (texto: string): string =>
       color: #cbd5e1;
       background: #1e293b;
       border-radius: 999px;
-
-      &.azul {
-        color: #93c5fd;
-        background: #14244a;
-      }
 
       &.laranja {
         color: #fdba74;
