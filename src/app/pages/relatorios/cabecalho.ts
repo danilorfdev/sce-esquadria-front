@@ -1,6 +1,38 @@
 import { Component, computed, input } from '@angular/core';
+import { Parametros } from '../../core/parametros-api';
 import { data } from '../../shared/formato';
 import { DadosRelatorio } from './catalogo';
+
+const juntar = (partes: (string | null | undefined | false)[], separador: string): string =>
+  partes.filter(Boolean).join(separador);
+
+/** Linhas da empresa abaixo do nome. As vazias nao aparecem. */
+export function linhasEmpresa(p: Parametros): string[] {
+  const endereco =
+    juntar(
+      [
+        juntar([p.empresaRua, p.empresaNumero], ', '),
+        p.empresaComplemento,
+        p.empresaBairro,
+        juntar([p.empresaCidade, p.empresaUf], '/'),
+        p.empresaCep && `CEP ${p.empresaCep}`,
+      ],
+      ' - ',
+    ) || p.empresaEndereco;
+  return [
+    juntar(
+      [
+        // Sem nome fantasia, a razao social ja e o titulo.
+        p.empresaNome && p.empresaRazaoSocial !== p.empresaNome && p.empresaRazaoSocial,
+        p.empresaCnpj && `CNPJ ${p.empresaCnpj}`,
+        p.empresaInscricaoEstadual && `IE ${p.empresaInscricaoEstadual}`,
+      ],
+      ' · ',
+    ),
+    endereco ?? '',
+    juntar([p.empresaTelefone, p.empresaEmail, p.empresaSite], ' · '),
+  ].filter(Boolean);
+}
 
 /** Cabecalho dos relatorios: empresa, relatorio, data/hora e a obra. */
 @Component({
@@ -11,18 +43,19 @@ import { DadosRelatorio } from './catalogo';
     @let p = dados().parametros;
     <header class="cab">
       <div>
-        <div class="empresa">{{ p.empresaNome || 'SCE Esquadrias' }}</div>
-        @if (p.empresaEndereco || p.empresaTelefone || p.empresaCnpj) {
-          <div class="apagado">
-            {{ p.empresaEndereco }}
-            @if (p.empresaTelefone) {
-              · {{ p.empresaTelefone }}
-            }
-            @if (p.empresaCnpj) {
-              · CNPJ {{ p.empresaCnpj }}
+        <div class="identidade">
+          @if (dados().logo; as logo) {
+            <img class="logo" [src]="logo" alt="Logo da empresa" />
+          }
+          <div>
+            <div class="empresa">
+              {{ p.empresaNome || p.empresaRazaoSocial || 'SCE Esquadrias' }}
+            </div>
+            @for (linha of empresa(); track $index) {
+              <div class="apagado">{{ linha }}</div>
             }
           </div>
-        }
+        </div>
         <div class="titulo-rel">{{ titulo() }}</div>
       </div>
       <div class="direita">
@@ -60,5 +93,6 @@ export class RelCabecalho {
     dateStyle: 'short',
     timeStyle: 'short',
   });
+  protected readonly empresa = computed(() => linhasEmpresa(this.dados().parametros));
   protected readonly dataObra = computed(() => data(this.dados().obra.data));
 }

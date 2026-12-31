@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, booleanAttribute, computed, inject, input, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 
 /** Provedores sugeridos nos chips. O chip mostra so o nome: "@gmail". */
@@ -40,6 +40,8 @@ export const DOMINIOS_EMAIL = ['gmail.com', 'hotmail.com', 'icloud.com', 'yahoo.
           <button
             type="button"
             class="chip"
+            [class.link]="dominioCompleto()"
+            [title]="'Completar com @' + dominio"
             [class.ativo]="dominioAtual() === dominio"
             [attr.aria-pressed]="dominioAtual() === dominio"
             [attr.aria-label]="'Completar com @' + dominio"
@@ -73,6 +75,10 @@ export const DOMINIOS_EMAIL = ['gmail.com', 'hotmail.com', 'icloud.com', 'yahoo.
       border: 0;
       border-radius: 999px;
 
+      &.link:not(.ativo) {
+        color: #93c5fd;
+      }
+
       &:hover:not(:disabled) {
         color: var(--bs-body-color);
         background: rgba(148, 163, 184, 0.12);
@@ -89,6 +95,8 @@ export const DOMINIOS_EMAIL = ['gmail.com', 'hotmail.com', 'icloud.com', 'yahoo.
       }
     }
   `,
+  // O id e do <input>: repetido aqui, o clique no label nao chegaria no campo.
+  host: { '[attr.id]': 'null' },
 })
 export class SrcInputEmail implements ControlValueAccessor {
   // O proprio componente e o value accessor (sem NG_VALUE_ACCESSOR), para poder ler o estado do controle.
@@ -104,6 +112,9 @@ export class SrcInputEmail implements ControlValueAccessor {
   readonly mensagemErro = input('Informe um e-mail válido.');
   /** Provedores dos chips. Lista vazia esconde os chips. */
   readonly dominios = input<string[]>(DOMINIOS_EMAIL);
+
+  /** Chips com o provedor inteiro ("@gmail.com"), em forma de link. */
+  readonly dominioCompleto = input(false, { transform: booleanAttribute });
 
   protected readonly valor = signal('');
   protected readonly desabilitado = signal(false);
@@ -131,7 +142,7 @@ export class SrcInputEmail implements ControlValueAccessor {
   }
 
   protected nomeDoChip(dominio: string): string {
-    return dominio.split('.')[0];
+    return this.dominioCompleto() ? dominio : dominio.split('.')[0];
   }
 
   protected digitar(texto: string): void {

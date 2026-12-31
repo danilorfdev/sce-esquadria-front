@@ -22,8 +22,6 @@ const faixa = (min: number | null, max: number | null): string =>
   selector: 'app-esquadrias',
   imports: [RouterLink, SrcButton],
   template: `
-    <div class="trilha">SCE › Cadastros › <strong>Esquadrias</strong></div>
-
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
         <h1 class="titulo">Esquadrias</h1>
@@ -170,15 +168,6 @@ const faixa = (min: number | null, max: number | null): string =>
     }
   `,
   styles: `
-    .trilha {
-      font-size: 0.72rem;
-      color: #94a3b8;
-
-      strong {
-        color: #e2e8f0;
-      }
-    }
-
     .titulo {
       margin: 0.6rem 0 0.25rem;
       font-size: 1.4rem;

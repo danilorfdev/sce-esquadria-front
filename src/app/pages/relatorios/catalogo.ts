@@ -153,6 +153,8 @@ export interface DadosRelatorio {
   obra: Obra;
   calculo: ResultadoObra;
   parametros: Parametros;
+  /** Data URL da logo da empresa. */
+  logo: string | null;
   cores: Cor[];
   preco: ResultadoPreco | null;
   /** So no relatorio de composicao. */

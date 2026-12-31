@@ -269,9 +269,18 @@ export const DADOS_RELATORIO = {
     ],
     criadoEm: '2026-12-01T20:30:20.000Z',
     atualizadoEm: '2026-12-01T20:30:20.000Z',
+    situacao: 'elaboracao',
+    valorEnviado: null,
+    enviadoEm: null,
+    respondidoEm: null,
   },
   calculo: {
-    obra: { id: 471, numero: '354822', nome: '14-ESQUADRIAS FOSCO' },
+    obra: {
+      id: 471,
+      numero: '354822',
+      nome: '14-ESQUADRIAS FOSCO',
+      cliente: 'VITRELLI ESQUADRIAS',
+    },
     itens: [
       {
         itemId: 6206,
@@ -6140,6 +6149,7 @@ export const DADOS_RELATORIO = {
       barrasEspeciais: [],
     },
   },
+  logo: null,
   parametros: {
     id: 1,
     valorKgSolido: 29.9,
