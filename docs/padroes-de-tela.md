@@ -4,13 +4,16 @@ Regras que valem para toda tela do SCE Esquadrias. Quem cria ou altera uma tela 
 
 1. **Toda lista tem as duas visões: cards e lista.**
 2. **Todo botão tem tooltip.**
+3. **Toda tela declara a sua trilha**, que aparece na barra do topo.
+4. **Toda tela que edita um registro avisa antes de sair sem salvar.**
 
 A tela de referência é [`src/app/pages/obras.ts`](../src/app/pages/obras.ts): na dúvida, copie dela.
 
 ## 1. Lista sempre com opção de cards
 
 Vale para qualquer tela que mostra vários registros do mesmo tipo (clientes, obras, esquadrias, materiais, cores e as
-próximas). Não vale para tabelas dentro de um formulário, como as linhas de uma esquadria ou os itens de uma obra.
+próximas). Não vale para tabelas dentro de um formulário, como as linhas de uma esquadria ou os itens de uma obra,
+nem para os quadros de resumo do Início e do Dashboard.
 
 ### O que a tela precisa ter
 
@@ -138,6 +141,52 @@ em um elemento em volta dele:
 </span>
 ```
 
+## 3. Trilha na barra do topo
+
+A trilha (migalha de pão) é desenhada uma vez só, pelo `<src-trilha>` na barra do topo. A tela não desenha a sua: ela
+declara os níveis na rota, em [`src/app/app.routes.ts`](../src/app/app.routes.ts).
+
+```ts
+{
+  path: 'obras/:id/calculo',
+  data: {
+    trilha: [
+      { rotulo: 'Obras', rota: '/obras' },
+      { rotulo: 'Obra', rota: '/obras/:id', nome: 'obra' },
+      { rotulo: 'Cálculo' },
+    ],
+  },
+}
+```
+
+- Nível com `rota` vira link, menos o último, que é a tela aberta.
+- Nível com `nome` troca o rótulo pelo nome do registro quando a tela o carrega:
+  `inject(TrilhaService).nomear('obra', o.numero)`.
+
+## 4. Aviso de alterações não salvas
+
+Ao mudar de página com algo sem salvar, o sistema abre um modal com **Sair sem salvar** e **Continuar editando**. Vale
+para menu, trilha, botão Cancelar, voltar do navegador e Sair. Ao fechar ou recarregar a aba, quem pergunta é o próprio
+navegador, com o texto dele.
+
+1. Na rota: `canDeactivate: [alteracoesGuard]`.
+2. Na tela:
+
+```ts
+export class ClienteForm implements TelaComAlteracoes {
+  private readonly rascunho = new Rascunho(() => this.form.getRawValue());
+
+  temAlteracoes(): boolean {
+    return this.rascunho.mudou();
+  }
+}
+```
+
+3. Chame `this.rascunho.marcarSalvo()` depois de carregar o registro e depois de salvar, **antes** de navegar.
+
+Para outras perguntas, use `ConfirmacaoService.perguntar()`; para um modal com conteúdo próprio, `<src-modal>`
+([`src/app/shared/src-modal.ts`](../src/app/shared/src-modal.ts)).
+
 ## Conferência antes de entregar uma tela
 
 - [ ] A lista tem o alternador Cards/Lista e abre em cards.
@@ -145,3 +194,5 @@ em um elemento em volta dele:
 - [ ] Busca, ordem e ações funcionam igual nas duas visões.
 - [ ] Todos os botões com texto têm `title`, inclusive abas, chips e os de dentro de campos.
 - [ ] Botões só com ícone têm `rotulo`.
+- [ ] A rota tem `data.trilha`.
+- [ ] Tela de edição: alterar um campo e clicar no menu abre o aviso; salvar e sair não abre.

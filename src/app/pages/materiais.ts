@@ -24,8 +24,6 @@ const numero = (valor: number, casas = 0): string =>
   selector: 'app-materiais',
   imports: [RouterLink, SrcButton],
   template: `
-    <div class="trilha">SCE › Cadastros › <strong>Materiais</strong></div>
-
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
         <h1 class="titulo">Materiais</h1>
@@ -183,15 +181,6 @@ const numero = (valor: number, casas = 0): string =>
     }
   `,
   styles: `
-    .trilha {
-      font-size: 0.72rem;
-      color: #94a3b8;
-
-      strong {
-        color: #e2e8f0;
-      }
-    }
-
     .titulo {
       margin: 0.6rem 0 0.25rem;
       font-size: 1.4rem;

@@ -71,7 +71,26 @@ export interface ItemObra extends DadosItem {
   avisos: string[];
 }
 
-export interface Obra extends Omit<DadosObra, 'numero'> {
+/** Andamento do orcamento. O dashboard so conta o que ja foi enviado. */
+export type Situacao = 'elaboracao' | 'enviado' | 'aprovado' | 'recusado';
+
+/** Nome na tela e cor da etiqueta (classes de tela.scss). */
+export const SITUACOES: Record<Situacao, { nome: string; classe: string }> = {
+  elaboracao: { nome: 'Em elaboração', classe: '' },
+  enviado: { nome: 'Enviado', classe: 'g01' },
+  aprovado: { nome: 'Aprovado', classe: 'verde' },
+  recusado: { nome: 'Recusado', classe: 'g02' },
+};
+
+export interface SituacaoObra {
+  situacao: Situacao;
+  /** Valor de venda gravado no envio. */
+  valorEnviado: number | null;
+  enviadoEm: string | null;
+  respondidoEm: string | null;
+}
+
+export interface Obra extends Omit<DadosObra, 'numero'>, SituacaoObra {
   id: number;
   numero: string;
   cliente: Cliente | null;
@@ -323,7 +342,7 @@ export interface ResultadoPreco {
   };
 }
 export interface ResultadoObra {
-  obra: { id: number; numero: string; nome: string };
+  obra: { id: number; numero: string; nome: string; cliente: string | null };
   itens: ResultadoItem[];
   listaCorte: (Corte & { itens: string[] })[];
   vidros: (PecaVidro & { itens: string[] })[];
@@ -360,6 +379,11 @@ export class ObrasApi {
 
   duplicar(id: number, numero?: string, nome?: string): Observable<Obra> {
     return this.http.post<Obra>(apiUrl('obras', id, 'duplicar'), { numero, nome });
+  }
+
+  /** Data em AAAA-MM-DD: dia do envio ou da resposta do cliente. */
+  mudarSituacao(id: number, situacao: Situacao, data: string): Observable<SituacaoObra> {
+    return this.http.put<SituacaoObra>(apiUrl('obras', id, 'situacao'), { situacao, data });
   }
 
   remover(id: number): Observable<void> {

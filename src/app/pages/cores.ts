@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Rascunho, TelaComAlteracoes } from '../core/alteracoes';
 import { mensagemErro } from '../core/api';
 import { Cor, CoresApi, DadosCor, FAIXAS_COR } from '../core/cores-api';
 import { moeda } from '../shared/formato';
@@ -167,7 +168,7 @@ import { SrcButton } from '../shared/src-button';
     }
   `,
 })
-export class Cores {
+export class Cores implements TelaComAlteracoes {
   private readonly api = inject(CoresApi);
 
   protected readonly cores = signal<Cor[]>([]);
@@ -193,8 +194,14 @@ export class Cores {
     return FAIXAS_COR.find((f) => f.valor === faixa)?.nome ?? String(faixa);
   }
 
+  private readonly rascunho = new Rascunho(() => this.form.getRawValue());
+
   constructor() {
     this.carregar();
+  }
+
+  temAlteracoes(): boolean {
+    return this.formAberto() && this.rascunho.mudou();
   }
 
   protected invalido(campo: 'codigo' | 'descricao' | 'valorKg'): boolean {
@@ -205,6 +212,7 @@ export class Cores {
   protected nova(): void {
     this.editando.set(null);
     this.form.reset();
+    this.rascunho.marcarSalvo();
     this.formAberto.set(true);
   }
 
@@ -219,6 +227,7 @@ export class Cores {
       valorKg: cor.valorKg,
       faixa: cor.faixa,
     });
+    this.rascunho.marcarSalvo();
     this.formAberto.set(true);
   }
 

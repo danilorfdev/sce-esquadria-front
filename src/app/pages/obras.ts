@@ -1,8 +1,17 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import {
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { mensagemErro } from '../core/api';
-import { ObrasApi, ResumoObra } from '../core/obras-api';
+import { ObrasApi, ResumoObra, SITUACOES } from '../core/obras-api';
 import { ToastService } from '../core/toast';
+import { UltimasObras } from '../core/ultimas-obras';
 import { data } from '../shared/formato';
 import { SrcButton } from '../shared/src-button';
 import { SrcVisao, Visao, lerVisao } from '../shared/src-visao';
@@ -17,8 +26,6 @@ const LIMITE_TABELA = 200;
   imports: [RouterLink, SrcButton, SrcVisao],
   styleUrl: '../shared/tela.scss',
   template: `
-    <div class="trilha">SCE › <strong>Obras</strong></div>
-
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
       <div>
         <h1 class="titulo">Obras</h1>
@@ -99,7 +106,10 @@ const LIMITE_TABELA = 200;
                 <h2 [title]="o.nome">{{ o.nome }}</h2>
               </header>
               <div class="ficha-etiquetas">
-                <span class="etiqueta g01">
+                <span class="etiqueta {{ situacoes[o.situacao].classe }}">{{
+                  situacoes[o.situacao].nome
+                }}</span>
+                <span class="etiqueta">
                   {{ o.totalItens }} {{ o.totalItens === 1 ? 'item' : 'itens' }}
                 </span>
               </div>
@@ -168,6 +178,7 @@ const LIMITE_TABELA = 200;
               <th scope="col">Obra</th>
               <th scope="col" class="d-none d-md-table-cell">Cliente</th>
               <th scope="col" class="d-none d-lg-table-cell">Data</th>
+              <th scope="col" class="d-none d-sm-table-cell">Orçamento</th>
               <th scope="col" class="d-none d-sm-table-cell text-end">Itens</th>
               <th scope="col" class="text-end">Ações</th>
             </tr>
@@ -186,6 +197,11 @@ const LIMITE_TABELA = 200;
                 <td>{{ o.nome }}</td>
                 <td class="d-none d-md-table-cell">{{ cliente(o) }}</td>
                 <td class="d-none d-lg-table-cell apagado">{{ data(o.data) }}</td>
+                <td class="d-none d-sm-table-cell">
+                  <span class="etiqueta {{ situacoes[o.situacao].classe }}">{{
+                    situacoes[o.situacao].nome
+                  }}</span>
+                </td>
                 <td class="d-none d-sm-table-cell text-end apagado">{{ o.totalItens }}</td>
                 <td class="text-end text-nowrap">
                   <src-button
@@ -247,7 +263,11 @@ export class Obras {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
+  private readonly ultimas = inject(UltimasObras);
+  private readonly campoBusca = viewChild.required<ElementRef<HTMLInputElement>>('campoBusca');
+
   protected readonly data = data;
+  protected readonly situacoes = SITUACOES;
   protected readonly obras = signal<ResumoObra[]>([]);
   protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
@@ -269,6 +289,10 @@ export class Obras {
 
   constructor() {
     this.carregar();
+    // "Buscar orçamento" do Início (/obras?buscar=1) já abre com o cursor na busca.
+    if (inject(ActivatedRoute).snapshot.queryParamMap.has('buscar')) {
+      afterNextRender(() => this.campoBusca().nativeElement.focus());
+    }
   }
 
   /** Cliente cadastrado ou, sem ele, o nome digitado na obra. */
@@ -296,7 +320,10 @@ export class Obras {
     if (!confirm(`Excluir a obra ${o.numero} - ${o.nome} com todos os itens?`)) return;
     this.erro.set(null);
     this.api.remover(o.id).subscribe({
-      next: () => this.carregar(),
+      next: () => {
+        this.ultimas.esquecer(o.id);
+        this.carregar();
+      },
       error: (e: unknown) => this.erro.set(mensagemErro(e)),
     });
   }

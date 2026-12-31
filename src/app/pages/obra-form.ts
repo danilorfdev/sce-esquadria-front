@@ -1,7 +1,9 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { Rascunho, TelaComAlteracoes } from '../core/alteracoes';
 import { mensagemErro } from '../core/api';
 import { Cliente, ClientesApi } from '../core/clientes-api';
 import { Cor, CoresApi } from '../core/cores-api';
@@ -16,11 +18,15 @@ import {
   ItemObra,
   Obra,
   ObrasApi,
+  SituacaoObra,
 } from '../core/obras-api';
 import { ParametrosApi } from '../core/parametros-api';
 import { ToastService } from '../core/toast';
+import { TrilhaService } from '../core/trilha';
+import { UltimasObras } from '../core/ultimas-obras';
 import { moeda } from '../shared/formato';
 import { SrcButton } from '../shared/src-button';
+import { SrcSituacao } from '../shared/src-situacao';
 
 const texto = (v: string | null | undefined): string | null => v?.trim() || null;
 const inteiroOuNulo = (v: string | number | null | undefined): number | null =>
@@ -32,7 +38,7 @@ type LinhaEditavel = ComponenteItem & { removida?: boolean };
 
 @Component({
   selector: 'app-obra-form',
-  imports: [ReactiveFormsModule, RouterLink, SrcButton],
+  imports: [ReactiveFormsModule, RouterLink, SrcButton, SrcSituacao],
   styleUrl: '../shared/tela.scss',
   styles: `
     .input-group-text {
@@ -92,11 +98,6 @@ type LinhaEditavel = ComponenteItem & { removida?: boolean };
     }
   `,
   template: `
-    <div class="trilha">
-      SCE › <a routerLink="/obras">Obras</a> ›
-      <strong>{{ obra()?.numero ?? 'Nova obra' }}</strong>
-    </div>
-
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2">
       <div>
         <h1 class="titulo">{{ obra() ? 'Obra ' + obra()!.numero : 'Nova obra' }}</h1>
@@ -130,6 +131,10 @@ type LinhaEditavel = ComponenteItem & { removida?: boolean };
         </div>
       </div>
     } @else {
+      @if (obra(); as o) {
+        <src-situacao [obra]="o" [pendente]="pendente" (mudou)="situacaoMudou($event)" />
+      }
+
       <!-- Cabeçalho da obra -->
       <form class="painel" [formGroup]="form" (ngSubmit)="salvarObra()" novalidate>
         <div class="row g-3">
@@ -744,10 +749,12 @@ type LinhaEditavel = ComponenteItem & { removida?: boolean };
     }
   `,
 })
-export class ObraForm {
+export class ObraForm implements TelaComAlteracoes {
   private readonly api = inject(ObrasApi);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly trilha = inject(TrilhaService);
+  private readonly ultimas = inject(UltimasObras);
   private readonly fb = inject(FormBuilder);
   private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id')) || null;
   private readonly clientesApi = inject(ClientesApi);
@@ -847,6 +854,13 @@ export class ObraForm {
   });
   protected readonly temAuxiliares = signal(false);
 
+  // Tres partes salvas em separado: a obra, o item aberto e a composicao aberta.
+  private readonly rascunho = new Rascunho(() => [this.form.getRawValue(), this.coresObra()]);
+  private readonly rascunhoItem = new Rascunho(() => this.item.getRawValue());
+  private readonly rascunhoComposicao = new Rascunho(() =>
+    this.composicao()?.map((l) => ({ ...l, removida: !!l.removida })),
+  );
+
   constructor() {
     this.item.controls.esquadria.valueChanges.subscribe((v) =>
       this.codigoEsquadria.set((v ?? '').trim().toUpperCase()),
@@ -868,6 +882,7 @@ export class ObraForm {
             valorKgVentilado: parametros.valorKgVentilado,
             acrescimoPeso: parametros.acrescimoPeso,
           });
+          this.rascunho.marcarSalvo();
           this.carregando.set(false);
         }
       },
@@ -875,7 +890,21 @@ export class ObraForm {
     });
   }
 
+  temAlteracoes(): boolean {
+    return (
+      this.rascunho.mudou() ||
+      (this.editorAberto() && this.rascunhoItem.mudou()) ||
+      (this.composicao() !== null && this.rascunhoComposicao.mudou())
+    );
+  }
+
   // ---------- Obra ----------
+
+  protected readonly pendente = (): boolean => this.temAlteracoes();
+
+  protected situacaoMudou(nova: SituacaoObra): void {
+    this.obra.update((o) => o && { ...o, ...nova });
+  }
 
   protected clienteEscolhido(): void {
     const c = this.clientes().find((x) => x.id === this.form.controls.clienteId.value);
@@ -947,6 +976,7 @@ export class ObraForm {
         if (atual) {
           this.aplicarObra(o);
         } else {
+          this.rascunho.marcarSalvo();
           void this.router.navigate(['/obras', o.id]);
         }
       },
@@ -1096,9 +1126,14 @@ export class ObraForm {
     this.fecharEditor();
     this.itemComposicao.set(it);
     this.api.composicao(obra.id, it.id).subscribe({
-      next: (linhas) => this.composicao.set(linhas),
+      next: (linhas) => this.mostrarComposicao(linhas),
       error: (e: unknown) => this.erro.set(mensagemErro(e)),
     });
+  }
+
+  private mostrarComposicao(linhas: LinhaEditavel[]): void {
+    this.composicao.set(linhas);
+    this.rascunhoComposicao.marcarSalvo();
   }
 
   protected alterarLinha(
@@ -1136,7 +1171,7 @@ export class ObraForm {
     this.api.alterarComposicao(obra.id, it.id, dados).subscribe({
       next: (novas) => {
         this.salvandoComposicao.set(false);
-        this.composicao.set(novas);
+        this.mostrarComposicao(novas);
         this.toast.mostrar(`Composição do item ${it.numero} salva.`);
       },
       error: (e: unknown) => {
@@ -1153,7 +1188,7 @@ export class ObraForm {
     if (!confirm('Descartar os ajustes e copiar de novo a composição do modelo?')) return;
     this.api.recompor(obra.id, it.id).subscribe({
       next: (linhas) => {
-        this.composicao.set(linhas);
+        this.mostrarComposicao(linhas);
         this.toast.mostrar('Composição restaurada do modelo.');
       },
       error: (e: unknown) => this.erro.set(mensagemErro(e)),
@@ -1167,6 +1202,7 @@ export class ObraForm {
   // ---------- Apoio ----------
 
   private abrirEditor(): void {
+    this.rascunhoItem.marcarSalvo();
     this.editorAberto.set(true);
     // Modelos e vidros so sao buscados quando o primeiro item e aberto.
     if (this.esquadrias().length === 0) {
@@ -1206,6 +1242,8 @@ export class ObraForm {
 
   private aplicarObra(o: Obra): void {
     this.obra.set(o);
+    this.trilha.nomear('obra', o.numero);
+    this.ultimas.registrar({ id: o.id, nome: o.nome, cliente: o.cliente?.nome ?? o.nomeCliente });
     this.coresObra.set(o.cores.map((c) => ({ corCodigo: c.corCodigo, valorKg: c.valorKg })));
     this.form.reset({
       numero: o.numero,
@@ -1223,11 +1261,15 @@ export class ObraForm {
       acrescimoPeso: o.acrescimoPeso,
       observacoes: o.observacoes ?? '',
     });
+    this.rascunho.marcarSalvo();
     this.carregando.set(false);
   }
 
   private falhou(e: unknown): void {
     this.carregando.set(false);
     this.erro.set(mensagemErro(e));
+    // Obra excluida em outro computador: sai das ultimas abertas.
+    if (this.id && e instanceof HttpErrorResponse && e.status === 404)
+      this.ultimas.esquecer(this.id);
   }
 }

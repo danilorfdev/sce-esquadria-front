@@ -5,8 +5,6 @@ import { apiUrl } from './api';
 
 /** Corpo de POST /api/clientes (src/clientes no backend). */
 export interface DadosCliente {
-  fornecedor: boolean;
-  cliente: boolean;
   /** F = pessoa fisica (documento e CPF), J = juridica (documento e CNPJ). */
   pessoa: 'F' | 'J';
   /** CPF ou CNPJ sem pontuacao. */
@@ -31,8 +29,11 @@ export interface DadosCliente {
   observacao: string | null;
 }
 
+/** O mesmo cadastro pode ser cliente e fornecedor (core/fornecedores-api.ts). */
 export interface Cliente extends DadosCliente {
   id: number;
+  cliente: boolean;
+  fornecedor: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

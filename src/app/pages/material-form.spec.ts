@@ -21,11 +21,7 @@ function criar(params: Record<string, string> = {}) {
   });
   const fixture = TestBed.createComponent(MaterialForm);
   const http = TestBed.inject(HttpTestingController);
-  // Lista de fornecedores: so os marcados como fornecedor aparecem.
-  http.expectOne(`${API}/clientes`).flush([
-    { id: 7, nome: 'Distribuidora Vidro', fornecedor: true },
-    { id: 8, nome: 'Só cliente', fornecedor: false },
-  ]);
+  http.expectOne(`${API}/fornecedores`).flush([{ id: 7, nome: 'Distribuidora Vidro' }]);
   fixture.detectChanges();
   return { fixture, http, el: fixture.nativeElement as HTMLElement };
 }
